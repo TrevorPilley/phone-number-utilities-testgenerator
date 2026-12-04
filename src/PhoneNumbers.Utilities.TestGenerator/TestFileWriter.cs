@@ -178,13 +178,15 @@ internal static class TestFileWriter
 
     private static void DeleteFileIfExists(string testFilePath)
     {
-        if (File.Exists(testFilePath))
+        // Sometimes the file doesn't get deleted before we re-create it leaving an invalid file if the new content is shorter.
+        var tries = 0;
+
+        while (File.Exists(testFilePath) && tries++ < 3)
         {
             File.Delete(testFilePath);
-        }
 
-        // Sometimes the file doesn't get deleted before we re-create it leaving an invalid file if the new content is shorter.
-        Thread.Sleep(100);
+            Thread.Sleep(100);
+        }
     }
 
     private static void WriteFileEnd(StreamWriter writer)
