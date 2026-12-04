@@ -23,15 +23,18 @@ foreach (var dataFile in Directory.EnumerateFiles(dataFilePath, "*.txt"))
     var solutionRoot = Path.GetDirectoryName(dataFile)!;
 
     // Traverse up from src/PhoneNumbers/DataFiles
-    for (int i = 0; i < 3; i++)
+    for (var i = 0; i < 3; i++)
     {
         solutionRoot = Directory.GetParent(solutionRoot)!.FullName;
     }
-    
+
     var countryCode = Path.GetFileNameWithoutExtension(dataFile).ToUpperInvariant();
-    
+
     var customParser = File.Exists(
-        Path.Combine(Directory.GetParent(Path.GetDirectoryName(dataFile))!.FullName, "Parsers", countryCode + "PhoneNumberParser.cs"));
+        Path.Combine(
+            Directory.GetParent(Path.GetDirectoryName(dataFile)!)!.FullName,
+            "Parsers",
+            countryCode + "PhoneNumberParser.cs"));
 
     var testOutputPath = Path.Combine(
         solutionRoot,
