@@ -33,14 +33,13 @@ internal static class DataFileReader
                     {
                         foreach (var sn in snPart.Split('-'))
                         {
-                            data.Add(new CountryNumberDataLine
-                            {
-                                NationalDestinationCode = ndc,
-                                GeographicArea = lineParts[2],
-                                Hint = lineParts[4].Length > 0 ? lineParts[4][0] : '\0',
-                                Kind = lineParts[0][0],
-                                SubscriberNumber = sn,
-                            });
+                            data.Add(new CountryNumberDataLine(
+                                GeographicArea: lineParts[2],
+                                Hint: lineParts[4].Length > 0 ? lineParts[4][0] : '\0',
+                                Kind: lineParts[0][0],
+                                NationalDestinationCode: ndc,
+                                SubscriberNumber: sn
+                            ));
                         }
                     }
                 }
