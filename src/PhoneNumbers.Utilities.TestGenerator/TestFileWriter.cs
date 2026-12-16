@@ -140,11 +140,13 @@ internal static class TestFileWriter
             ? $"{countryCode}PhoneNumberParserTests_GeographicPhoneNumber.cs"
             : $"DefaultPhoneNumberParserTests_{countryCode}_GeographicNumber.cs";
 
-        DeleteFileIfExists(geoFileName);
+        var geoOutputFile = Path.Combine(testOutputPath, geoFileName);
+
+        DeleteFileIfExists(geoOutputFile);
 
         if (dataLines.Any(x => x.Kind == 'G'))
         {
-            using var geoWriter = WriteFileStart(countryCode, Path.Combine(testOutputPath, geoFileName), customParser);
+            using var geoWriter = WriteFileStart(countryCode, geoOutputFile, customParser);
             WriteGeoTests(countryCode, geoWriter, dataLines.Where(x => x.Kind == 'G'));
             WriteFileEnd(geoWriter);
         }
@@ -153,11 +155,13 @@ internal static class TestFileWriter
             ? $"{countryCode}PhoneNumberParserTests_MobilePhoneNumber.cs"
             : $"DefaultPhoneNumberParserTests_{countryCode}_MobilePhoneNumber.cs";
 
-        DeleteFileIfExists(mobileFileName);
+        var mobileOutputFile = Path.Combine(testOutputPath, mobileFileName);
+
+        DeleteFileIfExists(mobileOutputFile);
 
         if (dataLines.Any(x => x.Kind == 'M'))
         {
-            using var mobileWriter = WriteFileStart(countryCode, Path.Combine(testOutputPath, mobileFileName), customParser);
+            using var mobileWriter = WriteFileStart(countryCode, mobileOutputFile, customParser);
             WriteMobileTests(countryCode, mobileWriter, dataLines.Where(x => x.Kind == 'M'));
             WriteFileEnd(mobileWriter);
         }
@@ -166,11 +170,13 @@ internal static class TestFileWriter
             ? $"{countryCode}PhoneNumberParserTests_NonGeographicPhoneNumber.cs"
             : $"DefaultPhoneNumberParserTests_{countryCode}_NonGeographicPhoneNumber.cs";
 
-        DeleteFileIfExists(nonGeoFileName);
+        var nonGeoOutputFile = Path.Combine(testOutputPath, nonGeoFileName);
+
+        DeleteFileIfExists(nonGeoOutputFile);
 
         if (dataLines.Any(x => x.Kind == 'N'))
         {
-            using var nonGeoWriter = WriteFileStart(countryCode, Path.Combine(testOutputPath, nonGeoFileName), customParser);
+            using var nonGeoWriter = WriteFileStart(countryCode, nonGeoOutputFile, customParser);
             WriteNonGeoTests(countryCode, nonGeoWriter, dataLines.Where(x => x.Kind == 'N'));
             WriteFileEnd(nonGeoWriter);
         }
@@ -178,14 +184,9 @@ internal static class TestFileWriter
 
     private static void DeleteFileIfExists(string testFilePath)
     {
-        // Sometimes the file doesn't get deleted before we re-create it leaving an invalid file if the new content is shorter.
-        var tries = 0;
-
-        while (File.Exists(testFilePath) && tries++ < 3)
+        if (File.Exists(testFilePath))
         {
             File.Delete(testFilePath);
-
-            Thread.Sleep(100);
         }
     }
 
@@ -200,7 +201,7 @@ internal static class TestFileWriter
     {
         Console.WriteLine("\tCreating {0}", Path.GetFileName(testFilePath));
 
-        var fileStream = File.OpenWrite(testFilePath);
+        var fileStream = File.Create(testFilePath);
         var writer = new StreamWriter(fileStream, new UTF8Encoding(false));
 
         writer.Write("namespace PhoneNumbers.Tests.Parsers;" + s_lF);
