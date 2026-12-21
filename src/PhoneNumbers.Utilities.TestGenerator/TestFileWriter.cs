@@ -502,6 +502,7 @@ internal static class TestFileWriter
             writer.Write("        var nonGeographicPhoneNumber = (NonGeographicPhoneNumber)phoneNumber;" + s_lF);
 
             writer.Write($"        Assert.Equal(CountryInfo.{CountryCodeToCountryInfoName(countryCode)}, nonGeographicPhoneNumber.Country);" + s_lF);
+            writer.Write("        Assert.False(nonGeographicPhoneNumber.IsDomesticOnly);" + s_lF);
             writer.Write("        Assert.False(nonGeographicPhoneNumber.IsFreephone);" + s_lF);
             writer.Write("        Assert.False(nonGeographicPhoneNumber.IsMachineToMachine);" + s_lF);
             writer.Write("        Assert.False(nonGeographicPhoneNumber.IsPremiumRate);" + s_lF);
@@ -520,10 +521,11 @@ internal static class TestFileWriter
             writer.Write("    }" + s_lF);
         }
 
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'F', "Freephone", true, false, false, false);
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'M', "MachineToMachine", false, true, false, false);
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'R', "PremiumRate", false, false, true, false);
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'S', "SharedCost", false, false, false, true);
+        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'D', "DomesticOnly", true, false, false, false, false);
+        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'F', "Freephone", false, true, false, false, false);
+        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'M', "MachineToMachine", false, false, true, false, false);
+        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'R', "PremiumRate", false, false, false, true, false);
+        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'S', "SharedCost", false, false, false, false, true);
     }
 
     private static void WriteNonGeoTestsForHint(
@@ -532,6 +534,7 @@ internal static class TestFileWriter
         IEnumerable<CountryNumberDataLine> dataLines,
         char hint,
         string methodSuffix,
+        bool isDomesticOnly,
         bool isFreephone,
         bool isMachineToMachine,
         bool isPremiumRate,
@@ -578,6 +581,7 @@ internal static class TestFileWriter
         writer.Write("        var nonGeographicPhoneNumber = (NonGeographicPhoneNumber)phoneNumber;" + s_lF);
 
         writer.Write($"        Assert.Equal(CountryInfo.{CountryCodeToCountryInfoName(countryCode)}, nonGeographicPhoneNumber.Country);" + s_lF);
+        writer.Write($"        Assert.{(isDomesticOnly ? "True" : "False")}(nonGeographicPhoneNumber.IsDomesticOnly);" + s_lF);
         writer.Write($"        Assert.{(isFreephone ? "True" : "False")}(nonGeographicPhoneNumber.IsFreephone);" + s_lF);
         writer.Write($"        Assert.{(isMachineToMachine ? "True" : "False")}(nonGeographicPhoneNumber.IsMachineToMachine);" + s_lF);
         writer.Write($"        Assert.{(isPremiumRate ? "True" : "False")}(nonGeographicPhoneNumber.IsPremiumRate);" + s_lF);
