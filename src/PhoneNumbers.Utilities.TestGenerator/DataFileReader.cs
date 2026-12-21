@@ -16,10 +16,11 @@ internal static class DataFileReader
                 continue;
             }
 
-            // Kind | NdcRanges | GeoArea | SnRanges | Hint
+            // Kind | NdcRanges | GeoArea | SnRanges | Hints
             //  0   |     1     |    2    |    3     |  4
             var lineParts = line.Split('|');
             var ndcRanges = lineParts[1].Split(',');
+            var hints = NormalizeHints(lineParts[4]);
 
             // further improve this so we only get the overall lower and upper
             // when the ndc is also a range
@@ -35,7 +36,7 @@ internal static class DataFileReader
                         {
                             data.Add(new CountryNumberDataLine(
                                 GeographicArea: lineParts[2],
-                                Hint: lineParts[4].Length > 0 ? lineParts[4][0] : '\0',
+                                Hints: hints,
                                 Kind: lineParts[0][0],
                                 NationalDestinationCode: ndc,
                                 SubscriberNumber: sn
@@ -47,5 +48,22 @@ internal static class DataFileReader
         }
 
         return data;
+    }
+
+    private static string NormalizeHints(string hints)
+    {
+        if (hints.Length == 0)
+        {
+            return hints;
+        }
+
+        var hintValues = hints.Split(',');
+
+        if (hintValues.Any(string.IsNullOrWhiteSpace))
+        {
+            throw new FormatException($"Hints '{hints}' contain an empty value.");
+        }
+
+        return string.Join(',', hintValues.Select(x => x.Trim()).Distinct().Order());
     }
 }

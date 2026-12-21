@@ -1,7 +1,7 @@
 // Represents a line in a data file
 internal sealed record CountryNumberDataLine(
     string? GeographicArea,
-    char Hint,
+    string Hints,
     char Kind,
     string? NationalDestinationCode,
     string SubscriberNumber

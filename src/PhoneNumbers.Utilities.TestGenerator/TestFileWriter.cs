@@ -286,9 +286,9 @@ internal static class TestFileWriter
 
     private static void WriteMobileTests(string countryCode, StreamWriter writer, IEnumerable<CountryNumberDataLine> dataLines)
     {
-        if (dataLines.Count(x => x.Hint == '\0') > 20)
+        if (dataLines.Count(x => x.Hints.Length == 0) > 20)
         {
-            foreach (var group in dataLines.Where(x => x.Hint == '\0').OrderBy(x => x.NationalDestinationCode).GroupBy(x => x.NationalDestinationCode?.Length > 1 ? x.NationalDestinationCode.Substring(0, 2) : String.Empty))
+            foreach (var group in dataLines.Where(x => x.Hints.Length == 0).OrderBy(x => x.NationalDestinationCode).GroupBy(x => x.NationalDestinationCode?.Length > 1 ? x.NationalDestinationCode.Substring(0, 2) : String.Empty))
             {
                 writer.Write(s_lF);
                 writer.Write("    [Theory]" + s_lF);
@@ -340,14 +340,14 @@ internal static class TestFileWriter
                 writer.Write("    }" + s_lF);
             }
         }
-        else if(dataLines.Any(x => x.Hint == '\0'))
+        else if (dataLines.Any(x => x.Hints.Length == 0))
         {
             writer.Write(s_lF);
             writer.Write("    [Theory]" + s_lF);
 
             if (dataLines.All(x => x.NationalDestinationCode?.Length > 0))
             {
-                foreach (var inlineData in dataLines.Where(x => x.Hint == '\0').OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
+                foreach (var inlineData in dataLines.Where(x => x.Hints.Length == 0).OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                 {
                     writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
                 }
@@ -356,7 +356,7 @@ internal static class TestFileWriter
             }
             else
             {
-                foreach (var inlineData in dataLines.Where(x => x.Hint == '\0').OrderBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
+                foreach (var inlineData in dataLines.Where(x => x.Hints.Length == 0).OrderBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                 {
                     writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
                 }
@@ -392,27 +392,33 @@ internal static class TestFileWriter
             writer.Write("    }" + s_lF);
         }
 
-        WriteMobileTestsForHint(countryCode, writer, dataLines, 'P', "Pager", true, false);
-        WriteMobileTestsForHint(countryCode, writer, dataLines, 'V', "Virtual", false, true);
+        WriteMobileHintTests(countryCode, writer, dataLines);
     }
 
-    private static void WriteMobileTestsForHint(
+    private static void WriteMobileHintTests(
         string countryCode,
         StreamWriter writer,
-        IEnumerable<CountryNumberDataLine> dataLines,
-        char hint,
-        string methodSuffix,
-        bool isPager,
-        bool isVirtual)
+        IEnumerable<CountryNumberDataLine> dataLines)
     {
-        var hintDataLines = dataLines.Where(x => x.Hint == hint).ToList();
-
-        if (hintDataLines.Count == 0)
+        foreach (var hintGroup in dataLines
+            .Where(x => x.Hints.Length > 0)
+            .GroupBy(x => x.Hints)
+            .OrderBy(x => x.Key))
         {
-            return;
+            var hints = hintGroup.Key;
+            var methodSuffix = string.Concat(hints.Split(',').Select(GetMobileHintMethodSuffix));
+            WriteMobileHintTest(countryCode, writer, hintGroup.ToList(), hints, methodSuffix);
         }
+    }
 
-        var allDataLinesHaveNationalDestinationCode = dataLines.All(x => x.NationalDestinationCode?.Length > 0);
+    private static void WriteMobileHintTest(
+        string countryCode,
+        StreamWriter writer,
+        List<CountryNumberDataLine> hintDataLines,
+        string hints,
+        string methodSuffix)
+    {
+        var allDataLinesHaveNationalDestinationCode = hintDataLines.All(x => x.NationalDestinationCode?.Length > 0);
 
         writer.Write(s_lF);
         writer.Write("    [Theory]" + s_lF);
@@ -448,8 +454,8 @@ internal static class TestFileWriter
         writer.Write("        var mobilePhoneNumber = (MobilePhoneNumber)phoneNumber;" + s_lF);
 
         writer.Write($"        Assert.Equal(CountryInfo.{CountryCodeToCountryInfoName(countryCode)}, mobilePhoneNumber.Country);" + s_lF);
-        writer.Write($"        Assert.{(isPager ? "True" : "False")}(mobilePhoneNumber.IsPager);" + s_lF);
-        writer.Write($"        Assert.{(isVirtual ? "True" : "False")}(mobilePhoneNumber.IsVirtual);" + s_lF);
+        writer.Write($"        Assert.{(hints.Split(',').Contains("P") ? "True" : "False")}(mobilePhoneNumber.IsPager);" + s_lF);
+        writer.Write($"        Assert.{(hints.Split(',').Contains("V") ? "True" : "False")}(mobilePhoneNumber.IsVirtual);" + s_lF);
 
         if (allDataLinesHaveNationalDestinationCode)
         {
@@ -466,7 +472,7 @@ internal static class TestFileWriter
 
     private static void WriteNonGeoTests(string countryCode, StreamWriter writer, IEnumerable<CountryNumberDataLine> dataLines)
     {
-        foreach (var group in dataLines.Where(x => x.Hint == '\0').GroupBy(x => x.NationalDestinationCode?.Length > 0 ? x.NationalDestinationCode[0] : '\0'))
+        foreach (var group in dataLines.Where(x => x.Hints.Length == 0).GroupBy(x => x.NationalDestinationCode?.Length > 0 ? x.NationalDestinationCode[0] : '\0'))
         {
             writer.Write(s_lF);
             writer.Write("    [Theory]" + s_lF);
@@ -502,12 +508,12 @@ internal static class TestFileWriter
             writer.Write("        var nonGeographicPhoneNumber = (NonGeographicPhoneNumber)phoneNumber;" + s_lF);
 
             writer.Write($"        Assert.Equal(CountryInfo.{CountryCodeToCountryInfoName(countryCode)}, nonGeographicPhoneNumber.Country);" + s_lF);
+            writer.Write("        Assert.False(nonGeographicPhoneNumber.IsDialledWithoutTrunkPrefix);" + s_lF);
             writer.Write("        Assert.False(nonGeographicPhoneNumber.IsDomesticOnly);" + s_lF);
             writer.Write("        Assert.False(nonGeographicPhoneNumber.IsFreephone);" + s_lF);
             writer.Write("        Assert.False(nonGeographicPhoneNumber.IsMachineToMachine);" + s_lF);
             writer.Write("        Assert.False(nonGeographicPhoneNumber.IsPremiumRate);" + s_lF);
             writer.Write("        Assert.False(nonGeographicPhoneNumber.IsSharedCost);" + s_lF);
-            writer.Write("        Assert.False(nonGeographicPhoneNumber.IsDialledWithoutTrunkPrefix);" + s_lF);
 
             if (group.All(x => x.NationalDestinationCode?.Length > 0))
             {
@@ -522,34 +528,32 @@ internal static class TestFileWriter
             writer.Write("    }" + s_lF);
         }
 
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'W', "DialledWithoutTrunkPrefix", true, false, false, false, false, false);
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'D', "DomesticOnly", false, true, false, false, false, false);
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'F', "Freephone", false, false, true, false, false, false);
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'M', "MachineToMachine", false, false, false, true, false, false);
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'R', "PremiumRate", false, false, false, false, true, false);
-        WriteNonGeoTestsForHint(countryCode, writer, dataLines, 'S', "SharedCost", false, false, false, false, false, true);
+        WriteNonGeoHintTests(countryCode, writer, dataLines);
     }
 
-    private static void WriteNonGeoTestsForHint(
+    private static void WriteNonGeoHintTests(
         string countryCode,
         StreamWriter writer,
-        IEnumerable<CountryNumberDataLine> dataLines,
-        char hint,
-        string methodSuffix,
-        bool isDialledWithoutTrunkPrefix,
-        bool isDomesticOnly,
-        bool isFreephone,
-        bool isMachineToMachine,
-        bool isPremiumRate,
-        bool isSharedCost)
+        IEnumerable<CountryNumberDataLine> dataLines)
     {
-        var hintDataLines = dataLines.Where(x => x.Hint == hint).ToList();
-
-        if (hintDataLines.Count == 0)
+        foreach (var hintGroup in dataLines
+            .Where(x => x.Hints.Length > 0)
+            .GroupBy(x => x.Hints)
+            .OrderBy(x => x.Key))
         {
-            return;
+            var hints = hintGroup.Key;
+            var methodSuffix = string.Concat(hints.Split(',').Select(GetNonGeoHintMethodSuffix));
+            WriteNonGeoHintTest(countryCode, writer, [.. hintGroup], hints, methodSuffix);
         }
+    }
 
+    private static void WriteNonGeoHintTest(
+        string countryCode,
+        StreamWriter writer,
+        List<CountryNumberDataLine> hintDataLines,
+        string hints,
+        string methodSuffix)
+    {
         writer.Write(s_lF);
         writer.Write("    [Theory]" + s_lF);
 
@@ -584,12 +588,13 @@ internal static class TestFileWriter
         writer.Write("        var nonGeographicPhoneNumber = (NonGeographicPhoneNumber)phoneNumber;" + s_lF);
 
         writer.Write($"        Assert.Equal(CountryInfo.{CountryCodeToCountryInfoName(countryCode)}, nonGeographicPhoneNumber.Country);" + s_lF);
-        writer.Write($"        Assert.{(isDialledWithoutTrunkPrefix ? "True" : "False")}(nonGeographicPhoneNumber.IsDialledWithoutTrunkPrefix);" + s_lF);
-        writer.Write($"        Assert.{(isDomesticOnly ? "True" : "False")}(nonGeographicPhoneNumber.IsDomesticOnly);" + s_lF);
-        writer.Write($"        Assert.{(isFreephone ? "True" : "False")}(nonGeographicPhoneNumber.IsFreephone);" + s_lF);
-        writer.Write($"        Assert.{(isMachineToMachine ? "True" : "False")}(nonGeographicPhoneNumber.IsMachineToMachine);" + s_lF);
-        writer.Write($"        Assert.{(isPremiumRate ? "True" : "False")}(nonGeographicPhoneNumber.IsPremiumRate);" + s_lF);
-        writer.Write($"        Assert.{(isSharedCost ? "True" : "False")}(nonGeographicPhoneNumber.IsSharedCost);" + s_lF);
+        var hintValues = hints.Split(',');
+        writer.Write($"        Assert.{(hintValues.Contains("W") ? "True" : "False")}(nonGeographicPhoneNumber.IsDialledWithoutTrunkPrefix);" + s_lF);
+        writer.Write($"        Assert.{(hintValues.Contains("D") ? "True" : "False")}(nonGeographicPhoneNumber.IsDomesticOnly);" + s_lF);
+        writer.Write($"        Assert.{(hintValues.Contains("F") ? "True" : "False")}(nonGeographicPhoneNumber.IsFreephone);" + s_lF);
+        writer.Write($"        Assert.{(hintValues.Contains("M") ? "True" : "False")}(nonGeographicPhoneNumber.IsMachineToMachine);" + s_lF);
+        writer.Write($"        Assert.{(hintValues.Contains("R") ? "True" : "False")}(nonGeographicPhoneNumber.IsPremiumRate);" + s_lF);
+        writer.Write($"        Assert.{(hintValues.Contains("S") ? "True" : "False")}(nonGeographicPhoneNumber.IsSharedCost);" + s_lF);
 
         if (hintDataLines.All(x => x.NationalDestinationCode?.Length > 0))
         {
@@ -603,4 +608,24 @@ internal static class TestFileWriter
         writer.Write("        Assert.Equal(subscriberNumber, nonGeographicPhoneNumber.SubscriberNumber);" + s_lF);
         writer.Write("    }" + s_lF);
     }
+
+    private static string GetMobileHintMethodSuffix(string hint) =>
+        hint switch
+        {
+            "P" => "Pager",
+            "V" => "Virtual",
+            _ => throw new NotSupportedException($"Unsupported mobile hint '{hint}'."),
+        };
+
+    private static string GetNonGeoHintMethodSuffix(string hint) =>
+        hint switch
+        {
+            "D" => "DomesticOnly",
+            "F" => "Freephone",
+            "M" => "MachineToMachine",
+            "R" => "PremiumRate",
+            "S" => "SharedCost",
+            "W" => "DialledWithoutTrunkPrefix",
+            _ => throw new NotSupportedException($"Unsupported non-geographic hint '{hint}'."),
+        };
 }
