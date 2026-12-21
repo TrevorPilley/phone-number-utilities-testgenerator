@@ -5,7 +5,7 @@ internal static class TestFileWriter
 {
     private static readonly char s_lF = '\n';
 
-    private static string LookUpTrunkCode(string countryCode) =>
+    private static string LookUpTrunkPrefix(string countryCode) =>
         countryCode switch
         {
             "AE" or "AL" or "AT" or "AU" or "AX" or "BA" or "BE" or "BG" or "BR" or "CH" or "DE" or "EG" or "FI" or "FR" or "GB" or "GG" or "GF" or "GP" or "HR" or "IE" or "IM" or "IL" or "JE" or "JP" or "JO" or "KE" or "MD" or "ME" or "MK" or "MQ" or "NL" or "NG" or "NZ" or "PE" or "RE" or "RO" or "RS" or "SA" or "SE" or "SK" or "SI" or "TH" or "TR" or "TW" or "TZ" or "UA" or "UG" or "XK" or "YE" or "YT" or "ZA" => "0",
@@ -240,7 +240,7 @@ internal static class TestFileWriter
                 {
                     foreach (var inlineData in group.OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                     {
-                        writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\", \"{inlineData.GeographicArea}\")]" + s_lF);
+                        writer.Write($"    [InlineData(\"{LookUpTrunkPrefix(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\", \"{inlineData.GeographicArea}\")]" + s_lF);
                     }
 
                     writer.Write($"    public void Parse_Known_GeographicPhoneNumber_{group.First().NationalDestinationCode![0]}{new string([.. Enumerable.Repeat('X', group.Key - 1)])}_NationalDestinationCode(string value, string NationalDestinationCode, string subscriberNumber, string geographicArea)" + s_lF);
@@ -249,7 +249,7 @@ internal static class TestFileWriter
                 {
                     foreach (var inlineData in group.OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                     {
-                        writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\", \"{inlineData.GeographicArea}\")]" + s_lF);
+                        writer.Write($"    [InlineData(\"{LookUpTrunkPrefix(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\", \"{inlineData.GeographicArea}\")]" + s_lF);
                     }
 
                     writer.Write($"    public void Parse_Known_GeographicPhoneNumber(string value, string subscriberNumber, string geographicArea)" + s_lF);
@@ -297,7 +297,7 @@ internal static class TestFileWriter
                 {
                     foreach (var inlineData in group.OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                     {
-                        writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                        writer.Write($"    [InlineData(\"{LookUpTrunkPrefix(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
                     }
 
                     writer.Write($"    public void Parse_Known_MobilePhoneNumber_{group.Key}{new string([.. Enumerable.Repeat('X', group.First().NationalDestinationCode?.Length - 2 ?? 0)])}_NationalDestinationCode(string value, string NationalDestinationCode, string subscriberNumber)" + s_lF);
@@ -306,7 +306,7 @@ internal static class TestFileWriter
                 {
                     foreach (var inlineData in group.OrderBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                     {
-                        writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                        writer.Write($"    [InlineData(\"{LookUpTrunkPrefix(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
                     }
 
                     writer.Write($"    public void Parse_Known_MobilePhoneNumber(string value, string subscriberNumber)" + s_lF);
@@ -349,7 +349,7 @@ internal static class TestFileWriter
             {
                 foreach (var inlineData in dataLines.Where(x => x.Hints.Length == 0).OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                 {
-                    writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                    writer.Write($"    [InlineData(\"{LookUpTrunkPrefix(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
                 }
 
                 writer.Write($"    public void Parse_Known_MobilePhoneNumber(string value, string NationalDestinationCode, string subscriberNumber)" + s_lF);
@@ -358,7 +358,7 @@ internal static class TestFileWriter
             {
                 foreach (var inlineData in dataLines.Where(x => x.Hints.Length == 0).OrderBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                 {
-                    writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                    writer.Write($"    [InlineData(\"{LookUpTrunkPrefix(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
                 }
 
                 writer.Write($"    public void Parse_Known_MobilePhoneNumber(string value, string subscriberNumber)" + s_lF);
@@ -402,11 +402,11 @@ internal static class TestFileWriter
     {
         foreach (var hintGroup in dataLines
             .Where(x => x.Hints.Length > 0)
-            .GroupBy(x => x.Hints)
+            .GroupBy(x => new string(x.Hints))
             .OrderBy(x => x.Key))
         {
-            var hints = hintGroup.Key;
-            var methodSuffix = string.Concat(hints.Split(',').Select(GetMobileHintMethodSuffix));
+            var hints = hintGroup.Key.ToCharArray();
+            var methodSuffix = string.Concat(hints.Select(GetMobileHintMethodSuffix));
             WriteMobileHintTest(countryCode, writer, hintGroup.ToList(), hints, methodSuffix);
         }
     }
@@ -415,10 +415,11 @@ internal static class TestFileWriter
         string countryCode,
         StreamWriter writer,
         List<CountryNumberDataLine> hintDataLines,
-        string hints,
+        char[] hints,
         string methodSuffix)
     {
         var allDataLinesHaveNationalDestinationCode = hintDataLines.All(x => x.NationalDestinationCode?.Length > 0);
+        var trunkPrefix = hints.Contains('W') ? string.Empty : LookUpTrunkPrefix(countryCode);
 
         writer.Write(s_lF);
         writer.Write("    [Theory]" + s_lF);
@@ -427,7 +428,7 @@ internal static class TestFileWriter
         {
             foreach (var inlineData in hintDataLines.OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
             {
-                writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                writer.Write($"    [InlineData(\"{trunkPrefix}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
             }
 
             writer.Write($"    public void Parse_Known_MobilePhoneNumber_{methodSuffix}(string value, string NationalDestinationCode, string subscriberNumber)" + s_lF);
@@ -436,7 +437,7 @@ internal static class TestFileWriter
         {
             foreach (var inlineData in hintDataLines.OrderBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
             {
-                writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                writer.Write($"    [InlineData(\"{trunkPrefix}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
             }
 
             writer.Write($"    public void Parse_Known_MobilePhoneNumber_{methodSuffix}(string value, string subscriberNumber)" + s_lF);
@@ -454,8 +455,8 @@ internal static class TestFileWriter
         writer.Write("        var mobilePhoneNumber = (MobilePhoneNumber)phoneNumber;" + s_lF);
 
         writer.Write($"        Assert.Equal(CountryInfo.{CountryCodeToCountryInfoName(countryCode)}, mobilePhoneNumber.Country);" + s_lF);
-        writer.Write($"        Assert.{(hints.Split(',').Contains("P") ? "True" : "False")}(mobilePhoneNumber.IsPager);" + s_lF);
-        writer.Write($"        Assert.{(hints.Split(',').Contains("V") ? "True" : "False")}(mobilePhoneNumber.IsVirtual);" + s_lF);
+        writer.Write($"        Assert.{(hints.Contains('P') ? "True" : "False")}(mobilePhoneNumber.IsPager);" + s_lF);
+        writer.Write($"        Assert.{(hints.Contains('V') ? "True" : "False")}(mobilePhoneNumber.IsVirtual);" + s_lF);
 
         if (allDataLinesHaveNationalDestinationCode)
         {
@@ -481,7 +482,7 @@ internal static class TestFileWriter
             {
                 foreach (var inlineData in group.OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                 {
-                    writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                    writer.Write($"    [InlineData(\"{LookUpTrunkPrefix(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
                 }
 
                 writer.Write($"    public void Parse_Known_NonGeographicPhoneNumber_{group.Key}{new string([.. Enumerable.Repeat('X', group.First().NationalDestinationCode?.Length - 1 ?? 0)])}_NationalDestinationCode(string value, string NationalDestinationCode, string subscriberNumber)" + s_lF);
@@ -490,7 +491,7 @@ internal static class TestFileWriter
             {
                 foreach (var inlineData in group.OrderBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
                 {
-                    writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                    writer.Write($"    [InlineData(\"{LookUpTrunkPrefix(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
                 }
 
                 writer.Write($"    public void Parse_Known_NonGeographicPhoneNumber(string value, string subscriberNumber)" + s_lF);
@@ -538,11 +539,11 @@ internal static class TestFileWriter
     {
         foreach (var hintGroup in dataLines
             .Where(x => x.Hints.Length > 0)
-            .GroupBy(x => x.Hints)
+            .GroupBy(x => new string(x.Hints))
             .OrderBy(x => x.Key))
         {
-            var hints = hintGroup.Key;
-            var methodSuffix = string.Concat(hints.Split(',').Select(GetNonGeoHintMethodSuffix));
+            var hints = hintGroup.Key.ToCharArray();
+            var methodSuffix = string.Concat(hints.Select(GetNonGeoHintMethodSuffix));
             WriteNonGeoHintTest(countryCode, writer, [.. hintGroup], hints, methodSuffix);
         }
     }
@@ -551,9 +552,11 @@ internal static class TestFileWriter
         string countryCode,
         StreamWriter writer,
         List<CountryNumberDataLine> hintDataLines,
-        string hints,
+        char[] hints,
         string methodSuffix)
     {
+        var trunkPrefix = hints.Contains('W') ? string.Empty : LookUpTrunkPrefix(countryCode);
+
         writer.Write(s_lF);
         writer.Write("    [Theory]" + s_lF);
 
@@ -561,7 +564,7 @@ internal static class TestFileWriter
         {
             foreach (var inlineData in hintDataLines.OrderBy(x => x.NationalDestinationCode).ThenBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
             {
-                writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                writer.Write($"    [InlineData(\"{trunkPrefix}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.NationalDestinationCode}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
             }
 
             writer.Write($"    public void Parse_Known_NonGeographicPhoneNumber_{methodSuffix}(string value, string NationalDestinationCode, string subscriberNumber)" + s_lF);
@@ -570,7 +573,7 @@ internal static class TestFileWriter
         {
             foreach (var inlineData in hintDataLines.OrderBy(x => x.SubscriberNumber.Length).ThenBy(x => x.SubscriberNumber))
             {
-                writer.Write($"    [InlineData(\"{LookUpTrunkCode(countryCode)}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
+                writer.Write($"    [InlineData(\"{trunkPrefix}{inlineData.NationalDestinationCode}{inlineData.SubscriberNumber}\", \"{inlineData.SubscriberNumber}\")]" + s_lF);
             }
 
             writer.Write($"    public void Parse_Known_NonGeographicPhoneNumber_{methodSuffix}(string value, string subscriberNumber)" + s_lF);
@@ -588,13 +591,12 @@ internal static class TestFileWriter
         writer.Write("        var nonGeographicPhoneNumber = (NonGeographicPhoneNumber)phoneNumber;" + s_lF);
 
         writer.Write($"        Assert.Equal(CountryInfo.{CountryCodeToCountryInfoName(countryCode)}, nonGeographicPhoneNumber.Country);" + s_lF);
-        var hintValues = hints.Split(',');
-        writer.Write($"        Assert.{(hintValues.Contains("W") ? "True" : "False")}(nonGeographicPhoneNumber.IsDialledWithoutTrunkPrefix);" + s_lF);
-        writer.Write($"        Assert.{(hintValues.Contains("D") ? "True" : "False")}(nonGeographicPhoneNumber.IsDomesticOnly);" + s_lF);
-        writer.Write($"        Assert.{(hintValues.Contains("F") ? "True" : "False")}(nonGeographicPhoneNumber.IsFreephone);" + s_lF);
-        writer.Write($"        Assert.{(hintValues.Contains("M") ? "True" : "False")}(nonGeographicPhoneNumber.IsMachineToMachine);" + s_lF);
-        writer.Write($"        Assert.{(hintValues.Contains("R") ? "True" : "False")}(nonGeographicPhoneNumber.IsPremiumRate);" + s_lF);
-        writer.Write($"        Assert.{(hintValues.Contains("S") ? "True" : "False")}(nonGeographicPhoneNumber.IsSharedCost);" + s_lF);
+        writer.Write($"        Assert.{(hints.Contains('W') ? "True" : "False")}(nonGeographicPhoneNumber.IsDialledWithoutTrunkPrefix);" + s_lF);
+        writer.Write($"        Assert.{(hints.Contains('D') ? "True" : "False")}(nonGeographicPhoneNumber.IsDomesticOnly);" + s_lF);
+        writer.Write($"        Assert.{(hints.Contains('F') ? "True" : "False")}(nonGeographicPhoneNumber.IsFreephone);" + s_lF);
+        writer.Write($"        Assert.{(hints.Contains('M') ? "True" : "False")}(nonGeographicPhoneNumber.IsMachineToMachine);" + s_lF);
+        writer.Write($"        Assert.{(hints.Contains('R') ? "True" : "False")}(nonGeographicPhoneNumber.IsPremiumRate);" + s_lF);
+        writer.Write($"        Assert.{(hints.Contains('S') ? "True" : "False")}(nonGeographicPhoneNumber.IsSharedCost);" + s_lF);
 
         if (hintDataLines.All(x => x.NationalDestinationCode?.Length > 0))
         {
@@ -609,23 +611,23 @@ internal static class TestFileWriter
         writer.Write("    }" + s_lF);
     }
 
-    private static string GetMobileHintMethodSuffix(string hint) =>
+    private static string GetMobileHintMethodSuffix(char hint) =>
         hint switch
         {
-            "P" => "Pager",
-            "V" => "Virtual",
+            'P' => "Pager",
+            'V' => "Virtual",
             _ => throw new NotSupportedException($"Unsupported mobile hint '{hint}'."),
         };
 
-    private static string GetNonGeoHintMethodSuffix(string hint) =>
+    private static string GetNonGeoHintMethodSuffix(char hint) =>
         hint switch
         {
-            "D" => "DomesticOnly",
-            "F" => "Freephone",
-            "M" => "MachineToMachine",
-            "R" => "PremiumRate",
-            "S" => "SharedCost",
-            "W" => "DialledWithoutTrunkPrefix",
+            'D' => "DomesticOnly",
+            'F' => "Freephone",
+            'M' => "MachineToMachine",
+            'R' => "PremiumRate",
+            'S' => "SharedCost",
+            'W' => "DialledWithoutTrunkPrefix",
             _ => throw new NotSupportedException($"Unsupported non-geographic hint '{hint}'."),
         };
 }

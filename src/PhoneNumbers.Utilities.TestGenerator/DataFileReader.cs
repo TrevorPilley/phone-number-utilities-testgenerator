@@ -50,11 +50,11 @@ internal static class DataFileReader
         return data;
     }
 
-    private static string NormalizeHints(string hints)
+    private static char[] NormalizeHints(string hints)
     {
         if (hints.Length == 0)
         {
-            return hints;
+            return [];
         }
 
         var hintValues = hints.Split(',');
@@ -64,6 +64,12 @@ internal static class DataFileReader
             throw new FormatException($"Hints '{hints}' contain an empty value.");
         }
 
-        return string.Join(',', hintValues.Select(x => x.Trim()).Distinct().Order());
+        var normalizedHints = hintValues.Select(x => x.Trim()).Distinct().Order().ToArray();
+        if (normalizedHints.Any(x => x.Length != 1))
+        {
+            throw new FormatException($"Hints '{hints}' contain a value that is not a single character.");
+        }
+
+        return [.. normalizedHints.Select(x => x[0])];
     }
 }
